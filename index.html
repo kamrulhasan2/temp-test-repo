@@ -1,0 +1,208 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MyTick</title><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: brand header, top ad slot, calculator column + ad rail, saved panes, bottom ad slot, small-print footer */
+:root{--bg:#eef2f1;--card:#fff;--fg:#14231f;--mute:#55675f;--line:#cdd9d4;--accent:#0b5d68;--on:#fff;--gain:#0f7a45;--loss:#b3261e;--hl:#e3f0ee;
+--head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1514;--card:#17211f;--fg:#e6efeb;--mute:#9db0a8;--line:#2e3d39;--accent:#6cc5cf;--on:#07201f;--gain:#5bd494;--loss:#ff8a80;--hl:#1f3330;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1514;--card:#17211f;--fg:#e6efeb;--mute:#9db0a8;--line:#2e3d39;--accent:#6cc5cf;--on:#07201f;--gain:#5bd494;--loss:#ff8a80;--hl:#1f3330;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:auto;display:grid;gap:16px;min-width:0}
+h1,h2,h3,.brand{font-family:var(--head);margin:0}h2{font-size:17px;margin-bottom:10px}p{margin:4px 0;color:var(--mute)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700}.brand small{font-size:18px;color:var(--mute);font-weight:600}
+.tag{font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.ad{display:grid;place-items:center;border:1px dashed var(--line);border-radius:6px;color:var(--mute);font-size:11px;letter-spacing:.04em;text-transform:uppercase;overflow:hidden}
+.ad.top,.ad.bottom{width:100%;max-width:728px;height:90px;margin-inline:auto}
+.ad.rail{width:100%;max-width:300px;height:250px;margin-inline:auto}
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+.rail{display:grid;gap:16px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pair{display:grid;gap:10px;grid-template-columns:1fr 1fr;align-items:end}
+button{font:inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+button[aria-pressed="true"],button.main,button[aria-selected="true"]{background:var(--accent);color:var(--on)}
+button.small{padding:4px 10px;font-size:13px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;margin-bottom:10px;font-weight:600;font-size:14px}
+input{display:block;width:100%;margin-top:4px;font:inherit;font-size:17px;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.pref{border:1px solid var(--line);border-radius:6px;padding:10px 10px 2px;margin-bottom:10px;background:var(--hl)}
+.pref .row{padding-bottom:8px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.verdict{font-weight:700}.big{font-size:34px;font-weight:700;font-family:var(--head);margin:2px 0 12px;overflow-wrap:anywhere}
+.gain{color:var(--gain)}.loss{color:var(--loss)}
+dl{display:grid;grid-template-columns:1fr auto;margin:0;font-variant-numeric:tabular-nums}
+dt,dd{margin:0;padding:6px 0;border-top:1px solid var(--line)}dd{text-align:right;padding-left:10px;font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+tr.mid td{background:var(--hl);font-weight:700}
+.panes{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.pane{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg);min-width:0}
+.pane h3{font-size:15px;margin-bottom:4px;overflow-wrap:anywhere}.pane .big{font-size:24px;margin:4px 0}
+.pane p{font-size:13px}
+footer a{color:var(--accent)}footer{border-top:1px solid var(--line);padding-top:12px;font-size:11px;line-height:1.5;color:var(--mute)}footer p{font-size:11px}
+</style>
+<div class="wrap">
+<header>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="var(--accent)"/><path d="M7 21V15M12 21V9M17 21V13M22 21V6" stroke="var(--on)" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span>MyTick<small>.io</small></span></div>
+<p class="tag">Know your profit after commission</p>
+</header>
+<!-- AD SLOT: top banner 728x90 (leaderboard). Paste ad code inside. -->
+<div class="ad top" id="adTop" aria-label="Advertisement">Advertisement · 728×90</div>
+<div class="layout">
+<div style="display:grid;gap:16px;min-width:0">
+<div class="row" role="group" aria-label="Trade type">
+<button id="mBuy" aria-pressed="true">Buy first, then sell</button>
+<button id="mSell" aria-pressed="false">Sell first, then buy back</button></div>
+<div class="two">
+<form class="card" id="f" novalidate>
+<h2>Your trade</h2>
+<label>Scrip name<input id="name" maxlength="40" placeholder="e.g. ABC Ltd"></label>
+<label>Number of units<input id="qty" type="number" inputmode="decimal" min="0" step="any"></label>
+<div class="pref">
+<div class="pair">
+<label>Tick size<input id="tick" type="number" inputmode="decimal" min="0" step="0.1"></label>
+<label>Commission per side (%)<input id="com" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+<div class="row"><button type="button" class="small" id="savePref">Save as my defaults</button><button type="button" class="small" id="resetPref">Reset to 0.1 / 0.25</button></div>
+<p id="prefMsg" role="status" style="font-size:12px"></p></div>
+<label><span id="l1"></span><input id="p1" type="number" inputmode="decimal" min="0" step="any"></label>
+<label><span id="l2"></span><input id="p2" type="number" inputmode="decimal" min="0" step="any"></label>
+<label>Stop-loss price (optional, for risk and reward)<input id="stop" type="number" inputmode="decimal" min="0" step="any"></label>
+<p><button type="button" id="sug" hidden></button></p>
+<p id="err" class="loss" role="alert"></p>
+<div class="row"><button class="main" type="submit">Save</button><button type="button" id="ref">Refresh</button><button type="button" id="clr">Clear</button></div>
+<p id="msg" role="status"></p>
+</form>
+<section class="card" aria-live="polite">
+<h2>Result</h2>
+<div class="tabs" role="tablist" aria-label="Result views">
+<button role="tab" id="tabS" aria-selected="true" aria-controls="pS">Summary</button>
+<button role="tab" id="tabT" aria-selected="false" aria-controls="pT" tabindex="-1">Tick Sensitivity</button></div>
+<div id="pS" role="tabpanel" aria-labelledby="tabS"><div id="verdict" class="verdict"></div><div id="total" class="big"></div><dl id="out"></dl></div>
+<div id="pT" role="tabpanel" aria-labelledby="tabT" hidden><p id="sensNote"></p><div class="scroll" id="sens"></div></div>
+</section></div>
+</div>
+<aside class="rail" aria-label="Advertisements">
+<!-- AD SLOT: rail 300x250 (medium rectangle). -->
+<div class="ad rail" id="adRail1" aria-label="Advertisement">Advertisement · 300×250</div>
+<div class="ad rail" id="adRail2" aria-label="Advertisement">Advertisement · 300×250</div>
+</aside>
+</div>
+<section class="card"><h2>Saved results <span id="count" style="font-weight:400;color:var(--mute)"></span></h2><p>Up to 10 results. Saved only in this browser on this device. Clear does not delete them.</p><div class="panes" id="panes" style="margin-top:10px"></div></section>
+<!-- AD SLOT: bottom banner 728x90. -->
+<div class="ad bottom" id="adBottom" aria-label="Advertisement">Advertisement · 728×90</div>
+<footer>
+<p><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy Policy</a></p>
+<p>Disclaimer: MyTick gives estimates for education only. Results include only the commission you enter, on both sides, and no other fees, taxes, spreads or slippage. Real results may differ. Check your broker's charges and the rules of your market. Nothing here is investment, financial, tax or legal advice, and trading can lose money.</p>
+<p>© 2026 MyTick.io. All rights reserved. MyTick and the MyTick logo are the property of MyTick.io. No part of this site may be copied or reused without written permission.</p>
+</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),PK='mytick-prefs-v1',TK='mytick-trades-v1',DT='0.1',DC='0.25',MAX=10;
+let mode='buy',saved=[],stored=true,example=true;
+const decs=t=>{const s=String(+t);if(s.includes('e-'))return Math.min(8,+s.split('e-')[1]);const i=s.indexOf('.');return i<0?0:Math.min(8,s.length-i-1)};
+const fmt=(n,d=2)=>n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const word=t=>Math.abs(t)<0.005?['Break-even','']:t>0?['Profit','gain']:['Loss','loss'];
+function calc(v){
+ const b=v.mode==='buy',q=+v.units,c=v.com/100,t=+v.tick,p1=+v.p1,dec=decs(t);
+ const base=b?p1*(1+c):p1*(1-c),be=b?base/(1-c):base/(1+c),n=be/t;
+ const rb=+((b?Math.ceil(n-1e-9):Math.floor(n+1e-9))*t).toFixed(8);
+ const pl=x=>b?x*(1-c)-base:base-x*(1+c);
+ const r={b,q,c,t,p1,dec,pd:Math.max(2,dec),base,be,rb,pl,tickVal:q*t,target:+(rb+(b?t:-t)).toFixed(8)};
+ if(+v.p2>0){r.per=pl(+v.p2);r.total=r.per*q;r.fees=(p1+ +v.p2)*c*q}
+ if(+v.stop>0)r.stopPl=pl(+v.stop)*q;
+ return r}
+function read(){return{mode,name:$('name').value.trim(),units:$('qty').value,tick:$('tick').value,com:$('com').value,p1:$('p1').value,p2:$('p2').value,stop:$('stop').value}}
+function check(v){
+ if(v.units&&!(+v.units>0))return'Number of units must be above 0.';
+ if(v.tick===''||!(+v.tick>0))return'Enter a tick size above 0.';
+ if(v.com===''||!(+v.com>=0&&+v.com<100))return'Enter a commission of 0 or more, below 100.';
+ if((v.p1&&!(+v.p1>0))||(v.p2&&!(+v.p2>0))||(v.stop&&!(+v.stop>0)))return'Prices must be above 0.';
+ return''}
+function sensTable(r){
+ const t=document.createElement('table');
+ t.innerHTML='<tr><th>Ticks</th><th>'+(r.b?'Sell':'Buy back')+' price</th><th>Per unit</th><th>Net P/L</th></tr>';
+ for(let k=5;k>=-5;k--){
+  const x=+(r.rb+k*r.t).toFixed(8),tr=t.insertRow();
+  const lab=k===0?'Breakeven':(k<0?'Down '+(-k):'Up '+k);
+  if(k===0)tr.className='mid';
+  if(x<=0){[lab,'-','-','-'].forEach(s=>tr.insertCell().textContent=s);continue}
+  const per=r.pl(x),tot=per*r.q,[,cl]=word(tot);
+  [lab,fmt(x,r.pd),fmt(per,4),fmt(tot)].forEach(s=>tr.insertCell().textContent=s);
+  tr.cells[3].className=cl;tr.cells[2].className=cl}
+ return t}
+function render(){
+ const b=mode==='buy',v=read(),e=check(v);
+ const st=+v.tick>0?String(+v.tick):'any';for(const id of['p1','p2','stop'])$(id).step=st;
+ $('mBuy').setAttribute('aria-pressed',b);$('mSell').setAttribute('aria-pressed',!b);
+ $('l1').textContent=b?'Buy price per unit':'Sell price per unit';
+ $('l2').textContent=b?'Sell (ask) price per unit':'Buy back (bid) price per unit';
+ const bad=['qty','tick','com','p1','p2','stop'].some(i=>$(i).validity.badInput);
+ $('err').textContent=e||(bad?'Enter numbers only.':'');
+ $('out').innerHTML='';$('total').textContent='';$('verdict').className='verdict';$('sug').hidden=true;$('sens').textContent='';
+ if(e||!v.units||!v.p1){$('verdict').textContent='Enter number of units and '+(b?'buy':'sell')+' price.';$('sensNote').textContent='Enter units and entry price to see 5 ticks up and down.';return null}
+ const r=calc(v),has=r.total!==undefined,pd=r.pd;
+ if(has){const[w,k]=word(r.total);$('verdict').textContent='Net '+w.toLowerCase();$('verdict').className='verdict '+k;$('total').className='big '+k;$('total').textContent=fmt(Math.abs(r.total))}
+ else $('verdict').textContent='Enter the '+(b?'sell':'buy back')+' price to see profit or loss.';
+ if(r.target>0){$('sug').hidden=false;$('sug').textContent='Use suggested '+(b?'sell':'buy back')+' price: '+fmt(r.target,pd);$('sug').onclick=()=>{$('p2').value=r.target;example=false;render()}}
+ const rows=[[b?'Cost per unit (with commission)':'Net sale per unit (after commission)',fmt(r.base,4)],
+ ['Exact breakeven price',fmt(r.be,4)],[b?'Breakeven rounded up to tick':'Breakeven rounded down to tick',fmt(r.rb,pd)],
+ ['Value of 1 tick (units × tick size)',fmt(r.tickVal)]];
+ if(has)rows.push([b?'Net sell per unit':'Net buy back cost per unit',fmt(b?v.p2*(1-r.c):v.p2*(1+r.c),4)],['Profit or loss per unit',fmt(r.per,4)],['Total commission, both sides',fmt(r.fees)]);
+ if(r.stopPl!==undefined){
+  const wrong=b?(+v.stop>=r.p1):(+v.stop<=r.p1);
+  if(wrong)rows.push(['Stop-loss check','Stop should be '+(b?'below':'above')+' entry']);
+  else{const risk=-r.stopPl;rows.push(['Risk if stop-loss hit',fmt(risk)]);
+   if(has&&r.total>0&&risk>0)rows.push(['Reward if exit price hit',fmt(r.total)],['Risk : Reward','1 : '+fmt(r.total/risk,2)]);
+   else if(has)rows.push(['Reward if exit price hit',fmt(r.total)],['Risk : Reward','Not available'])}}
+ $('out').innerHTML=rows.map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('');
+ $('sensNote').textContent='Net profit or loss for '+(b?'selling':'buying back')+' 5 ticks above and below the rounded breakeven price. 1 tick = '+fmt(r.t,r.dec)+'.';
+ $('sens').append(sensTable(r));
+ return has?r:null}
+function lsGet(k,d){try{const a=JSON.parse(localStorage.getItem(k));stored=true;return a??d}catch(e){stored=false;return d}}
+function lsSet(k,x){try{localStorage.setItem(k,JSON.stringify(x));stored=true}catch(e){stored=false}}
+function panes(){
+ const box=$('panes');box.textContent='';$('count').textContent='('+saved.length+' of '+MAX+')';
+ if(!saved.length){const m=document.createElement('p');m.style.gridColumn='1/-1';m.textContent='No saved results yet. Complete a trade and press Save.';box.append(m);return}
+ saved.forEach((v,i)=>{
+  const r=calc(v),[w,k]=word(r.total),d=document.createElement('div');d.className='pane';
+  const h=document.createElement('h3');h.textContent=(v.name||'Unnamed scrip')+' · #'+v.serial;
+  const big=document.createElement('div');big.className='big '+k;big.textContent=w+' '+fmt(Math.abs(r.total));
+  const p=document.createElement('p');
+  p.textContent=(r.b?'Buy → Sell':'Sell → Buy back')+' · '+v.units+' units · '+v.p1+' → '+v.p2+' · tick '+v.tick+' · commission '+v.com+'% · breakeven '+fmt(r.rb,r.pd);
+  const row=document.createElement('div');row.className='row';
+  const o=document.createElement('button'),x=document.createElement('button');
+  o.type=x.type='button';o.className=x.className='small';o.textContent='Open';x.textContent='Delete';
+  o.onclick=()=>{mode=v.mode;for(const[f,id]of[['name','name'],['units','qty'],['tick','tick'],['com','com'],['p1','p1'],['p2','p2'],['stop','stop']])$(id).value=v[f]||'';example=false;render();$('f').scrollIntoView()};
+  x.onclick=()=>{saved=lsGet(TK,[]).filter(s=>s.serial!==v.serial);lsSet(TK,saved);panes()};
+  row.append(o,x);d.append(h,big,p,row);box.append(d)})}
+function prefs(){const p=lsGet(PK,{});$('tick').value=p.tick||DT;$('com').value=p.com||DC}
+$('f').oninput=()=>{example=false;$('msg').textContent='';$('prefMsg').textContent='';render()};
+$('f').onsubmit=e=>{e.preventDefault();const r=render();
+ if(!r){$('msg').textContent='Not saved. Complete units and both prices first.';return}
+ saved=lsGet(TK,[]);
+ if(saved.length>=MAX){$('msg').textContent='You have 10 saved results. Delete one to save another.';return}
+ let n=1;while(saved.some(s=>s.serial===n))n++;
+ saved.push({...read(),serial:n});saved.sort((a,b)=>a.serial-b.serial);lsSet(TK,saved);panes();
+ $('msg').textContent=stored?'Saved as #'+n+'.':'This browser blocked storage. The result will be lost when you close the page.'};
+$('ref').onclick=()=>{saved=lsGet(TK,[]);panes();render();$('msg').textContent='Results recalculated and saved list reloaded.'};
+$('clr').onclick=()=>{for(const f of['name','qty','p1','p2','stop'])$(f).value='';prefs();example=false;$('msg').textContent='Inputs and results cleared.';render()};
+$('savePref').onclick=()=>{const v=read(),e=check({...v,units:'',p1:'',p2:'',stop:''});
+ if(e){$('prefMsg').textContent=e;return}
+ lsSet(PK,{tick:v.tick,com:v.com});$('prefMsg').textContent=stored?'Saved. New visits start with tick size '+v.tick+' and commission '+v.com+'%.':'This browser blocked storage, so defaults could not be saved.'};
+$('resetPref').onclick=()=>{try{localStorage.removeItem(PK)}catch(e){}$('tick').value=DT;$('com').value=DC;$('prefMsg').textContent='Back to standard 0.1 and 0.25%.';render()};
+$('mBuy').onclick=()=>{if(mode!=='buy'){mode='buy';$('p1').value=$('p2').value=$('stop').value='';render()}};
+$('mSell').onclick=()=>{if(mode!=='sell'){mode='sell';$('p1').value=$('p2').value=$('stop').value='';render()}};
+function tab(which){const s=which==='S';
+ $('tabS').setAttribute('aria-selected',s);$('tabT').setAttribute('aria-selected',!s);$('tabS').tabIndex=s?0:-1;$('tabT').tabIndex=s?-1:0;$('pS').hidden=!s;$('pT').hidden=s}
+$('tabS').onclick=()=>tab('S');$('tabT').onclick=()=>tab('T');
+for(const id of['tabS','tabT'])$(id).onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const t=id==='tabS'?'T':'S';tab(t);$('tab'+t).focus()}};
+prefs();saved=lsGet(TK,[]);
+if(!saved.length){$('name').value='ABC Ltd';$('qty').value=1000;$('p1').value=33;$('p2').value=33.3;$('stop').value=32.9;$('msg').textContent='Example values loaded. Press Clear to start your own.'}
+panes();render();
+</script>
+
+</body></html>
